@@ -40,6 +40,7 @@ class OpenAILLMIntentService:
 - STAIR: 계단
 - PHOTO: 건물/POI 사진
 - ROUTE: 출발지에서 목적지까지 경로
+- REPORT: 사용자가 겪은 불편 구간(단차, 파손, 공사 등)을 제보하려는 경우
 - UNKNOWN: 현재 Agent가 처리할 수 없는 질문
 
 캠퍼스 내부에서 지원하는 건물:

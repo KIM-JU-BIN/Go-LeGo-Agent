@@ -298,3 +298,24 @@ async def test_external_place_search_asks_when_results_are_ambiguous() -> None:
     assert "여러 개" in response.answer
     assert "1. 한양대학교" in response.answer
     assert "2. 한양대학교 ERICA" in response.answer
+
+
+@pytest.mark.asyncio
+async def test_report_message_skips_llm_and_returns_report_draft() -> None:
+    """LLM이 켜져 있어도 제보 문장은 규칙으로 바로 제보 초안을 만드는지 검증합니다."""
+
+    class FailingLLM:
+        async def classify(self, message: str, mobility_type: str) -> AgentIntent:
+            raise AssertionError("제보 문장에는 LLM을 호출하지 않아야 합니다.")
+
+    service = AgentService(
+        AccessibilitySearchTool(FakeAccessibilityRepository()),
+        IntentService(),
+        llm_intent_service=FailingLLM(),
+    )
+
+    response = await service.chat("본관 앞에 단차가 있어서 불편해요 제보할게요", "wheelchair")
+
+    assert response.intent == "REPORT"
+    assert response.report is not None
+    assert response.report.report_type == "단차"
